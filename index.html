@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carb Tracker</title>
+
+<style>
+body{font-family:Arial;background:#111;color:white;padding:20px;}
+.card{background:#1f1f1f;padding:20px;border-radius:15px;margin-bottom:20px;}
+input{width:100%;padding:15px;font-size:18px;border-radius:10px;border:none;margin-top:10px;box-sizing:border-box;}
+button{width:100%;padding:15px;margin-top:15px;font-size:18px;border:none;border-radius:10px;background:#00c853;color:white;font-weight:bold;}
+.deleteBtn{background:#d50000;}
+.food-item{margin-top:10px;padding:10px;background:#2b2b2b;border-radius:10px;}
+.big{font-size:32px;font-weight:bold;}
+</style>
+</head>
+
+<body onload="loadData()">
+
+<div class="card">
+    <h1>Carb Tracker</h1>
+    <p>Daily Goal</p>
+    <div class="big">35g</div>
+    <p>Used Today</p>
+    <div class="big" id="used">0g</div>
+    <p>Remaining</p>
+    <div class="big" id="remaining">35g</div>
+</div>
+
+<div class="card">
+    <input type="text" id="foodInput" placeholder="Example: 2 boiled eggs">
+    <button onclick="addFood()">Add Food</button>
+    <button class="deleteBtn" onclick="clearDay()">Clear Today</button>
+</div>
+
+<div class="card">
+    <h2>Today's Food</h2>
+    <div id="foodList"></div>
+</div>
+
+<script>
+let entries = [];
+const dailyGoal = 35;
+
+function getCarbs(input) {
+    input = input.toLowerCase();
+
+    if(input.includes("egg")){
+        if(input.includes("2") || input.includes("two")) return 1.2;
+        return 0.6;
+    } else if(input.includes("almond")){
+        return 6;
+    } else if(input.includes("olive")){
+        return 2;
+    } else if(input.includes("cheddar")){
+        return 0.4;
+    } else if(input.includes("bell pepper")){
+        return 5;
+    } else if(input.includes("cream cheese")){
+        return 2;
+    } else {
+        return 0;
+    }
+}
+
+function addFood(){
+    let inputBox = document.getElementById("foodInput");
+    let input = inputBox.value.trim();
+
+    if(input === "") return;
+
+    let carbs = getCarbs(input);
+
+    entries.push({
+        food: input,
+        carbs: carbs
+    });
+
+    inputBox.value = "";
+    saveData();
+    render();
+}
+
+function render(){
+    let foodList = document.getElementById("foodList");
+    foodList.innerHTML = "";
+
+    let totalCarbs = entries.reduce((sum, item) => sum + item.carbs, 0);
+
+    document.getElementById("used").innerHTML = totalCarbs.toFixed(1) + "g";
+    document.getElementById("remaining").innerHTML = (dailyGoal - totalCarbs).toFixed(1) + "g";
+
+    entries.forEach((entry) => {
+        let foodItem = document.createElement("div");
+        foodItem.className = "food-item";
+        foodItem.innerHTML = entry.food + " - " + entry.carbs + "g carbs";
+        foodList.appendChild(foodItem);
+    });
+}
+
+function saveData(){
+    localStorage.setItem("carbTrackerEntries", JSON.stringify(entries));
+}
+
+function loadData(){
+    let saved = localStorage.getItem("carbTrackerEntries");
+
+    if(saved){
+        entries = JSON.parse(saved);
+    }
+
+    render();
+}
+
+function clearDay(){
+    entries = [];
+    saveData();
+    render();
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+Resou
